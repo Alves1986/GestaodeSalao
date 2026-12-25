@@ -10,14 +10,12 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config();
 
-// Fallback para o banco configurado do projeto caso a variável não tenha sido injetada no Vercel
-const DEFAULT_DATABASE_URL =
-  'postgresql://neondb_owner:npg_ogF1YLt7xCal@ep-bitter-sky-b6s0cry8-pooler.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require';
-
-const connectionString = process.env.DATABASE_URL || DEFAULT_DATABASE_URL;
+// Sem fallback: a connection string vem só do ambiente (Vercel/local).
+// Nunca commitar credencial aqui — a que esteve neste arquivo precisa ser rotacionada no Neon.
+const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
-  console.warn('DATABASE_URL is not set. Database operations will fail.');
+  throw new Error('DATABASE_URL não configurada no ambiente.');
 }
 
 export const sql = neon(connectionString);
